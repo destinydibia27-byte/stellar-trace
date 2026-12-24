@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { EvidenceLinks } from "@/components/evidence-links";
 import { Button } from "@/components/ui/button";
-import type { Explanation } from "@/lib/types";
+import { toMarkdown } from "@/lib/report/markdown";
+import type { Explanation, TxReport } from "@/lib/types";
 
 type State =
   | { kind: "idle" | "loading" }
@@ -11,7 +12,8 @@ type State =
 
 const sections = [["happened", "What happened"], ["likelyCause", "Likely cause"], ["nextCheck", "Next check"]] as const;
 
-export function AiPanel({ hash }: { hash: string }) {
+export function AiPanel({ report }: { report: TxReport }) {
+  const { hash } = report;
   const [state, setState] = useState<State>({ kind: "idle" });
 
   async function explain() {
@@ -32,6 +34,16 @@ export function AiPanel({ hash }: { hash: string }) {
     } catch {
       setState({ kind: "error", message: "Couldn't reach the explanation service.", retry: true });
     }
+  }
+
+  function exportMarkdown() {
+    const markdown = toMarkdown(report, state.kind === "done" ? state.data : undefined);
+    const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `stellar-trace-${hash.slice(0, 8)}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -59,6 +71,7 @@ export function AiPanel({ hash }: { hash: string }) {
           ))}
         </>
       )}
+      <Button variant="outline" className="w-full" onClick={exportMarkdown}>Export Markdown</Button>
     </section>
   );
 }

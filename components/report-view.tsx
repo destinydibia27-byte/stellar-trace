@@ -86,7 +86,7 @@ export function ReportView({ report }: { report: TxReport }) {
           </section>
         </div>
         <aside className="order-first lg:sticky lg:top-4 lg:order-none">
-          <AiPanel key={report.hash} hash={report.hash} />
+          <AiPanel key={report.hash} report={report} />
         </aside>
       </div>
     </main>
